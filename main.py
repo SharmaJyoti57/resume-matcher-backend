@@ -31,7 +31,7 @@ app.add_middleware(
 )
 
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-MODEL = os.environ.get("MATCHER_MODEL", "gpt-4o-mini")
+MODEL = os.environ.get("MATCHER_MODEL", "gpt-6-luna")
 PROMPT_VERSION = "v4.0"   # bump when either prompt changes: it invalidates the JD cache
 
 # ---- Scoring config: tune these against your labeled pairs -------------------
@@ -780,6 +780,7 @@ def _call_json(system: str, user: str, coerce, schema):
     for attempt in range(2):
         completion = client.chat.completions.create(
             model=MODEL,
+            reasoning_effort="none",   
             temperature=0,
             seed=7 + attempt,
             response_format={"type": "json_object"},
@@ -930,6 +931,3 @@ def analyze(req: AnalyzeRequest):
         raise HTTPException(502, "Analysis failed. Please try again.")
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
